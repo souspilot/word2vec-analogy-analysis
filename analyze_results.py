@@ -51,7 +51,7 @@ print(df.head())
 print("\nAccuracy vs gold:")
 for m in methods:
     acc = (df[m] == df["gold"]).mean()
-    print(f"{m:10s}: {acc:.3f}")
+    print(f"{m:12s}: {acc:.3f}")
 
 print("\nAccuracy per category:\n")
 
@@ -69,13 +69,13 @@ print(acc_df.round(3))
 # Micro-average (overall accuracy)
 print("\nMicro-average accuracy:")
 for m in methods:
-    print(f"{m:10s}: {(df[m] == df['gold']).mean():.3f}")
+    print(f"{m:12s}: {(df[m] == df['gold']).mean():.3f}")
 
 # Macro-average (average over categories)
 print("\nMacro-average accuracy:")
 for m in methods:
     macro = acc_df[m].mean()
-    print(f"{m:10s}: {macro:.3f}")
+    print(f"{m:12s}: {macro:.3f}")
 
 print("\nBest method per category:")
 
@@ -107,12 +107,12 @@ for m in methods:
     gram_acc = (df[df["is_grammatical"]][m] == df[df["is_grammatical"]]["gold"]).mean()
     sem_acc = (df[~df["is_grammatical"]][m] == df[~df["is_grammatical"]]["gold"]).mean()
 
-    print(f"{m:10s} | gram: {gram_acc:.3f} | sem: {sem_acc:.3f}")
+    print(f"{m:12s} | gram: {gram_acc:.3f} | sem: {sem_acc:.3f}")
 
 print("\nPairwise agreement matrix:")
 for m1, m2 in itertools.combinations(methods, 2):
     agree = (df[m1] == df[m2]).mean()
-    print(f"{m1:10s} vs {m2:10s}: {agree:.3f}")
+    print(f"{m1:12s} vs {m2:12s}: {agree:.3f}")
 
 def unique_rate(method):
     others = [m for m in methods if m != method]
@@ -121,7 +121,7 @@ def unique_rate(method):
 
 print("\nUniqueness rate:")
 for m in methods:
-    print(f"{m:10s}: {unique_rate(m):.3f}")
+    print(f"{m:12s}: {unique_rate(m):.3f}")
 
 df["num_unique"] = df[methods].nunique(axis=1)
 
@@ -145,7 +145,7 @@ df["morph_like"] = df.apply(
 print("\nAccuracy on morphology-like cases:")
 for m in methods:
     acc = (df[df["morph_like"]][m] == df[df["morph_like"]]["gold"]).mean()
-    print(f"{m:10s}: {acc:.3f}")
+    print(f"{m:12s}: {acc:.3f}")
 
 print("\nMost common non-gold predictions per method:")
 for m in methods:
@@ -160,9 +160,33 @@ print("\nHardest analogies:")
 print(hard.head(20))
 
 interesting = df[
-    (df["num_unique"] >= 4) |
-    (df["3CosAdd"] != df["gold"])
+    (df["3CosAdd"] != df["3CosMul"]) &
+    ((df["3CosAdd"] == df["gold"]) |
+    (df["3CosMul"] == df["gold"]))
 ]
 
 interesting.to_csv("interesting_cases.csv", index=False)
 print("\nSaved interesting_cases.csv")
+
+cols = ["a1", "b1", "a2", "gold", "3CosAdd", "3CosMul"]
+
+print("\nOne interesting example per category:\n")
+
+print(
+        f"{'category':28s} | "
+        f"{'a1':12s} {'b1':12s} "
+        f"{'a2':12s} "
+        f"{'gold':12s} "
+        f"{'3CosAdd':12s} "
+        f"{'3CosMul':12s}"
+    )
+for cat, group in interesting.groupby("category"):
+    row = group.iloc[0]
+    print(
+        f"{cat:28s} | "
+        f"{row['a1']:12s} {row['b1']:12s} "
+        f"{row['a2']:12s} "
+        f"{row['gold']:12s} "
+        f"{row['3CosAdd']:12s} "
+        f"{row['3CosMul']:12s}"
+    )
